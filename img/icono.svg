@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="f" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A8FD0"/>
+      <stop offset="1" stop-color="#145E92"/>
+    </linearGradient>
+    <clipPath id="carpa"><path d="M256 132 L392 268 L392 380 L120 380 L120 268 Z"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#f)"/>
+  <!-- mástil y banderín -->
+  <rect x="250" y="92" width="12" height="52" rx="6" fill="#FFFFFF"/>
+  <path d="M262 96 L306 110 L262 124 Z" fill="#FFC857"/>
+  <!-- carpa a rayas -->
+  <g clip-path="url(#carpa)">
+    <rect x="100" y="120" width="312" height="280" fill="#FFFFFF"/>
+    <rect x="133" y="120" width="44" height="280" fill="#E8505B"/>
+    <rect x="234" y="120" width="44" height="280" fill="#E8505B"/>
+    <rect x="335" y="120" width="44" height="280" fill="#E8505B"/>
+  </g>
+  <!-- borde del tejado -->
+  <path d="M106 274 Q138 300 170 274 Q202 300 234 274 Q256 296 278 274 Q310 300 342 274 Q374 300 406 274 L406 262 L106 262 Z" fill="#FFC857"/>
+  <!-- puerta -->
+  <path d="M216 380 L216 336 Q256 300 296 336 L296 380 Z" fill="#145E92"/>
+  <rect x="104" y="376" width="304" height="14" rx="7" fill="#FFFFFF" opacity=".9"/>
+</svg>

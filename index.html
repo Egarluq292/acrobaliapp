@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Acrobaliapp 2026-2027 · Turnos</title>
+<meta name="description" content="Turnos de los miércoles y los viernes, curso 2026-2027.">
+<meta name="theme-color" content="#F3F6FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fondo: #F3F6FA;
+  --tarjeta: #FFFFFF;
+  --borde: #E3E8EF;
+  --texto: #0F172A;
+  --suave: #64748B;
+  --tenue: #94A3B8;
+  --acento: #1677B3;
+  --acento-suave: #E6F1F9;
+  --aviso: #B45309;
+  --aviso-suave: #FEF3E2;
+  --gris-suave: #F1F4F8;
+  --sombra: 0 1px 2px rgba(15, 23, 42, .05), 0 4px 14px rgba(15, 23, 42, .05);
+  --radio: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #0F172A;
+    --tarjeta: #172033;
+    --borde: #263248;
+    --texto: #E8EDF5;
+    --suave: #9AA8BC;
+    --tenue: #6B7A90;
+    --acento: #5AB0E8;
+    --acento-suave: #16304A;
+    --aviso: #F2B65C;
+    --aviso-suave: #3A2A12;
+    --gris-suave: #1D283C;
+    --sombra: 0 1px 2px rgba(0, 0, 0, .3);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--fondo); color: var(--texto);
+  font: 15px/1.45 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding: 0 0 calc(32px + env(safe-area-inset-bottom));
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.envoltura { max-width: 760px; margin: 0 auto; padding: 16px 14px 0; }
+.tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: var(--radio); box-shadow: var(--sombra); }
+.oculto { display: none !important; }
+
+/* ---------- Cabecera ---------- */
+.cabecera { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.cabecera img { width: 46px; height: 46px; border-radius: 12px; flex: none; }
+.cabecera h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.01em; color: var(--acento); }
+.cabecera p { margin: 1px 0 0; color: var(--suave); font-size: 13px; }
+.cabecera .titulo { flex: 1; min-width: 0; }
+.yo {
+  display: flex; align-items: center; gap: 8px; border: 1px solid var(--borde); background: var(--gris-suave);
+  border-radius: 999px; padding: 4px 12px 4px 4px; font-weight: 600; font-size: 13px; white-space: nowrap;
+}
+.yo .bola { width: 28px; height: 28px; }
+
+.bola {
+  width: 34px; height: 34px; border-radius: 50%; display: inline-grid; place-items: center; flex: none;
+  color: #fff; font-weight: 700; font-size: 14px; line-height: 1; background: var(--tenue);
+}
+
+/* ---------- Próximo turno ---------- */
+.proximo { margin-top: 12px; padding: 16px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
+.proximo .etiqueta { grid-column: 1 / -1; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+.proximo .cuando { font-size: 19px; font-weight: 700; }
+.proximo .hora { color: var(--suave); font-size: 14px; }
+.proximo .quien { grid-row: 2 / span 2; grid-column: 2; text-align: center; }
+.proximo .quien .bola { width: 54px; height: 54px; font-size: 22px; }
+.proximo .quien > span:not(.bola) { display: block; font-weight: 700; margin-top: 4px; font-size: 14px; }
+.proximo .mio { grid-column: 1 / -1; margin-top: 8px; padding-top: 10px; border-top: 1px dashed var(--borde); font-size: 14px; color: var(--suave); }
+.proximo .mio b { color: var(--texto); }
+.pastilla { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--acento-suave); color: var(--acento); margin-left: 6px; vertical-align: 2px; }
+.pastilla.aviso { background: var(--aviso-suave); color: var(--aviso); }
+
+/* ---------- Resumen ---------- */
+.resumen { margin-top: 12px; display: grid; gap: 10px; grid-template-columns: repeat(2, 1fr); }
+.cobertura { grid-column: 1 / -1; padding: 14px 16px; }
+.cobertura .fila { display: flex; justify-content: space-between; align-items: baseline; }
+.cobertura .num { font-size: 26px; font-weight: 800; }
+.cobertura .etq { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+.cobertura small { color: var(--suave); font-size: 13px; text-align: right; }
+.barra { height: 8px; border-radius: 99px; background: var(--gris-suave); margin-top: 8px; overflow: hidden; display: flex; }
+.barra i { display: block; height: 100%; }
+.persona { padding: 12px 14px; border-top: 4px solid var(--c); text-align: center; }
+.persona .nombre { font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--c); }
+.persona .num { font-size: 26px; font-weight: 800; line-height: 1.15; }
+.persona .num small { font-size: 13px; font-weight: 600; color: var(--suave); }
+.persona .det { font-size: 12px; color: var(--suave); }
+@media (min-width: 640px) { .resumen { grid-template-columns: repeat(4, 1fr); } }
+
+/* ---------- Barra de herramientas ---------- */
+.herramientas { margin-top: 12px; display: grid; gap: 10px; }
+.segmentos { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; gap: 4px; }
+.segmentos button { border: 0; background: none; border-radius: 11px; padding: 8px 4px; font-weight: 600; color: var(--suave); }
+.segmentos button[aria-pressed="true"] { background: var(--acento); color: #fff; }
+.buscar { display: flex; align-items: center; gap: 8px; padding: 0 14px; }
+.buscar input { flex: 1; border: 0; background: none; padding: 12px 0; outline: none; min-width: 0; }
+.acciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.accion { padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 600; font-size: 13px; border: 1px solid var(--borde); }
+.accion svg { width: 22px; height: 22px; color: var(--acento); }
+.accion:active, .boton:active, .icono:active { transform: scale(.97); }
+
+/* ---------- Lista de semanas ---------- */
+.pasadas { margin-top: 12px; width: 100%; padding: 11px; border: 1px dashed var(--borde); background: none; border-radius: var(--radio); color: var(--suave); font-weight: 600; }
+.mes { margin: 22px 4px 8px; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+.semana { margin-bottom: 10px; overflow: hidden; }
+.semana.actual { border-color: var(--acento); box-shadow: 0 0 0 2px var(--acento-suave), var(--sombra); }
+.semana.pasada { opacity: .62; }
+.semana-cab { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--borde); background: var(--gris-suave); }
+.semana-cab .t { flex: 1; min-width: 0; }
+.semana-cab b { font-size: 15px; }
+.semana-cab .ahora { display: block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--acento); }
+.semana-cab small { display: block; color: var(--suave); font-size: 13px; }
+.dia { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+.dia + .dia { border-top: 1px solid var(--borde); }
+.dia .t { flex: 1; min-width: 0; }
+.dia .t b { font-weight: 600; }
+.dia .t small { display: block; color: var(--suave); font-size: 13px; }
+.dia .nota { display: block; color: var(--acento); font-size: 12.5px; margin-top: 1px; }
+.dia.sin .t b { text-decoration: line-through; color: var(--tenue); }
+.dia.hoy { background: var(--acento-suave); }
+
+select.elige {
+  appearance: none; -webkit-appearance: none; width: 136px; flex: none;
+  border: 1.5px solid var(--borde); border-radius: 11px; padding: 8px 28px 8px 12px; font-weight: 600; font-size: 14px;
+  background: var(--gris-suave) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;
+  color: var(--suave); text-overflow: ellipsis;
+}
+select.elige.puesta { color: var(--c); border-color: color-mix(in srgb, var(--c) 45%, transparent); background-color: color-mix(in srgb, var(--c) 12%, var(--tarjeta)); }
+select.elige.libre { color: var(--aviso); border-color: color-mix(in srgb, var(--aviso) 35%, transparent); background-color: var(--aviso-suave); }
+select.elige:disabled { opacity: .7; }
+select.elige.mixta { color: var(--texto); }
+.icono { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; border: 0; background: none; color: var(--suave); }
+.icono svg { width: 20px; height: 20px; }
+.vacio { text-align: center; color: var(--suave); padding: 28px 16px; }
+
+/* ---------- Hojas (diálogos) ---------- */
+dialog {
+  border: 0; padding: 0; background: var(--tarjeta); color: var(--texto); width: min(520px, 100%); max-height: 88vh;
+  border-radius: 22px 22px 0 0; margin: auto auto 0; box-shadow: 0 -10px 40px rgba(0, 0, 0, .2);
+}
+@media (min-width: 640px) { dialog { border-radius: 22px; margin: auto; } }
+dialog :focus:not(:focus-visible) { outline: none; }
+dialog::backdrop { background: rgba(15, 23, 42, .45); }
+.hoja { padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; max-height: 88vh; }
+.hoja h2 { margin: 0; font-size: 18px; }
+.hoja .sub { margin: -10px 0 0; color: var(--suave); font-size: 14px; }
+.hoja .cuerpo { overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+.chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.chip { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 13px; border: 1.5px solid var(--borde); background: var(--gris-suave); font-weight: 600; text-align: left; }
+.chip .bola { width: 28px; height: 28px; font-size: 13px; }
+.chip[aria-pressed="true"] { border-color: var(--c, var(--acento)); background: color-mix(in srgb, var(--c, var(--acento)) 14%, var(--tarjeta)); }
+.chip.ancho { grid-column: 1 / -1; justify-content: center; }
+.interruptor { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 13px; background: var(--gris-suave); font-weight: 600; }
+.interruptor input { width: 46px; height: 26px; appearance: none; -webkit-appearance: none; background: var(--tenue); border-radius: 99px; position: relative; flex: none; transition: background .15s; }
+.interruptor input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
+.interruptor input:checked { background: var(--acento); }
+.interruptor input:checked::after { left: 23px; }
+.campo { width: 100%; padding: 12px 14px; border-radius: 13px; border: 1.5px solid var(--borde); background: var(--gris-suave); outline: none; }
+.campo:focus { border-color: var(--acento); }
+.botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.boton { padding: 12px; border-radius: 13px; border: 1.5px solid var(--borde); background: var(--tarjeta); font-weight: 700; text-align: center; text-decoration: none; color: var(--texto); }
+.boton.principal { background: var(--acento); border-color: var(--acento); color: #fff; }
+.boton.ancho { grid-column: 1 / -1; }
+.enlace { color: var(--acento); font-weight: 600; text-decoration: none; font-size: 14px; }
+.lista { display: flex; flex-direction: column; }
+.lista .item { padding: 10px 2px; border-bottom: 1px solid var(--borde); font-size: 14px; }
+.lista .item:last-child { border-bottom: 0; }
+.lista .item small { display: block; color: var(--suave); font-size: 12.5px; }
+.lista .item .flecha { color: var(--suave); }
+.ayuda { font-size: 13.5px; color: var(--suave); margin: 0; }
+.ayuda ol { margin: 6px 0 0; padding-left: 20px; }
+.copiar { display: flex; gap: 8px; }
+.copiar input { flex: 1; min-width: 0; font-size: 12.5px; }
+
+/* ---------- Avisos ---------- */
+.estado { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 20; padding: 6px 14px; border-radius: 99px; background: var(--texto); color: var(--fondo); font-size: 13px; font-weight: 600; box-shadow: var(--sombra); }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; width: min(460px, calc(100% - 28px));
+  background: var(--texto); color: var(--fondo); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; font-size: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+.toast span { flex: 1; }
+.toast button { border: 0; background: none; color: #7CC4F2; font-weight: 700; padding: 4px; }
+.sin-conexion { margin-top: 12px; padding: 10px 14px; border-radius: 13px; background: var(--aviso-suave); color: var(--aviso); font-size: 13.5px; font-weight: 600; text-align: center; }
+.cargando { text-align: center; padding: 40px 16px; color: var(--suave); }
+</style>
+</head>
+<body>
+<div class="envoltura">
+
+  <header class="tarjeta cabecera">
+    <img src="img/icono.svg" alt="">
+    <div class="titulo">
+      <h1>Acrobaliapp</h1>
+      <p>Curso 2026-2027 · turnos de miércoles y viernes</p>
+    </div>
+    <button class="yo" id="botonYo" type="button" aria-label="Cambiar quién eres"></button>
+  </header>
+
+  <div id="avisoConexion" class="sin-conexion oculto"></div>
+
+  <section class="tarjeta proximo" id="proximo" aria-live="polite"></section>
+
+  <section class="resumen" id="resumen"></section>
+
+  <section class="herramientas">
+    <div class="tarjeta segmentos" role="group" aria-label="Filtro">
+      <button type="button" data-filtro="todas" aria-pressed="true">Todas</button>
+      <button type="button" data-filtro="pendientes" aria-pressed="false">Pendientes</button>
+      <button type="button" data-filtro="mias" aria-pressed="false">Mías</button>
+    </div>
+    <label class="tarjeta buscar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--tenue)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="buscar" type="search" placeholder="Buscar semana, mes, fecha o nombre…" autocomplete="off">
+    </label>
+    <div class="acciones">
+      <button class="tarjeta accion" type="button" id="botonReparto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+        Reparto automático
+      </button>
+      <button class="tarjeta accion" type="button" id="botonCalendario">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        Mi calendario
+      </button>
+      <button class="tarjeta accion" type="button" id="botonHistorial">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        Historial
+      </button>
+    </div>
+  </section>
+
+  <button class="pasadas oculto" type="button" id="botonPasadas"></button>
+  <main id="lista"><div class="cargando">Cargando turnos…</div></main>
+</div>
+
+<div class="estado oculto" id="estado"></div>
+<div class="toast oculto" id="toast" role="status"><span></span><button type="button"></button></div>
+
+<!-- Hoja: editar un día -->
+<dialog id="hojaDia"><form method="dialog" class="hoja" id="formDia">
+  <h2 id="diaTitulo"></h2>
+  <p class="sub" id="diaSub"></p>
+  <div class="cuerpo">
+    <label class="interruptor">Hay actividad este día <input type="checkbox" id="diaActivo"></label>
+    <div class="chips" id="diaChips"></div>
+    <input class="campo" id="diaNota" maxlength="120" placeholder="Nota (opcional): «cambio con Marta», «festivo local»…">
+    <a class="enlace" id="diaGoogle" target="_blank" rel="noopener">＋ Añadir este turno a Google Calendar</a>
+    <p class="ayuda" id="diaUltimo"></p>
+  </div>
+  <div class="botones">
+    <button class="boton" value="cancelar" type="submit">Cancelar</button>
+    <button class="boton principal" value="guardar" type="submit">Guardar</button>
+  </div>
+</form></dialog>
+
+<!-- Hoja: quién eres -->
+<dialog id="hojaYo"><form method="dialog" class="hoja">
+  <h2>¿Quién eres?</h2>
+  <p class="sub">Sirve para ver tus turnos y para que el historial diga quién hizo cada cambio. Se guarda solo en este móvil.</p>
+  <div class="cuerpo"><div class="chips" id="yoChips"></div></div>
+  <div class="botones"><button class="boton ancho" value="cerrar" type="submit">Cerrar</button></div>
+</form></dialog>
+
+<!-- Hoja: reparto automático -->
+<dialog id="hojaReparto"><form method="dialog" class="hoja">
+  <h2>Reparto automático</h2>
+  <p class="sub" id="repartoSub"></p>
+  <div class="cuerpo"><div class="lista" id="repartoLista"></div></div>
+  <div class="botones">
+    <button class="boton" value="cancelar" type="submit">Cancelar</button>
+    <button class="boton principal" value="aplicar" type="submit" id="repartoAplicar">Aplicar</button>
+  </div>
+</form></dialog>
+
+<!-- Hoja: calendario -->
+<dialog id="hojaCalendario"><form method="dialog" class="hoja">
+  <h2>Llevar los turnos a tu calendario</h2>
+  <div class="cuerpo">
+    <div class="chips" id="calChips"></div>
+    <div>
+      <p class="ayuda"><b>Opción 1 · Suscribirte (recomendada).</b> El calendario se actualiza solo cuando alguien cambia un turno, aunque Google puede tardar unas horas en reflejarlo.</p>
+      <div class="copiar" style="margin-top:8px"><input class="campo" id="calUrl" readonly><button class="boton" type="button" id="calCopiar">Copiar</button></div>
+      <p class="ayuda" style="margin-top:6px">En el ordenador, abre Google Calendar → «Otros calendarios» → <b>＋</b> → «Desde URL», pega el enlace y pulsa «Añadir calendario». Después aparecerá también en el móvil.</p>
+    </div>
+    <div>
+      <p class="ayuda"><b>Opción 2 · Descargar un archivo .ics</b> con los turnos de ahora. Si luego cambian, no se actualiza.</p>
+      <button class="boton" type="button" id="calDescargar" style="width:100%;margin-top:8px">Descargar .ics</button>
+    </div>
+  </div>
+  <div class="botones"><button class="boton ancho" value="cerrar" type="submit">Cerrar</button></div>
+</form></dialog>
+
+<!-- Hoja: historial -->
+<dialog id="hojaHistorial"><form method="dialog" class="hoja">
+  <h2>Historial de cambios</h2>
+  <p class="sub">Los últimos 60 cambios. Todo queda también en la hoja de Google.</p>
+  <div class="cuerpo"><div class="lista" id="historialLista"></div></div>
+  <div class="botones"><button class="boton ancho" value="cerrar" type="submit">Cerrar</button></div>
+</form></dialog>
+
+<script>
+'use strict';
+
+/* ===================== Configuración ===================== */
+
+// URL /exec del Apps Script de la hoja «Acrobaliapp turnos».
+const API_HOJA = '';
+const API = localStorage.getItem('acro-api') || API_HOJA;
+const URL_APP = 'https://egarluq292.github.io/acrobaliapp/';
+
+// Horario de cada día de actividad (getDay: 3 = miércoles, 5 = viernes).
+const HORARIO = {
+  3: { nombre: 'Miércoles', corto: 'Mié', inicio: '18:30', fin: '19:30' },
+  5: { nombre: 'Viernes', corto: 'Vie', inicio: '19:15', fin: '20:15' }
+};
+
+// Lunes de cada semana con turno (sin Navidad ni Semana Santa).
+const SEMANAS = [
+  '2026-09-07', '2026-09-14', '2026-09-21', '2026-09-28', '2026-10-05', '2026-10-12', '2026-10-19', '2026-10-26',
+  '2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21',
+  '2027-01-11', '2027-01-18', '2027-01-25', '2027-02-01', '2027-02-08', '2027-02-15', '2027-02-22', '2027-03-01',
+  '2027-03-08', '2027-03-15', '2027-03-29', '2027-04-05', '2027-04-12', '2027-04-19', '2027-04-26', '2027-05-03',
+  '2027-05-10', '2027-05-17', '2027-05-24', '2027-05-31', '2027-06-07', '2027-06-14', '2027-06-21'
+];
+
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const DIAS_SEMANA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+
+
+/* ===================== Fechas ===================== */
+
+const pad = n => String(n).padStart(2, '0');
+const aFecha = iso => { const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d); };
+const aIso = f => f.getFullYear() + '-' + pad(f.getMonth() + 1) + '-' + pad(f.getDate());
+const sumar = (iso, n) => { const f = aFecha(iso); f.setDate(f.getDate() + n); return aIso(f); };
+const diaSemana = iso => aFecha(iso).getDay();
+const sinTildes = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+function ahora() {
+  const p = new URLSearchParams(location.search).get('hoy'); // solo para pruebas: ?hoy=2026-12-02T18:00
+  return p ? new Date(p.length === 10 ? p + 'T12:00' : p) : new Date();
+}
+const hoyIso = () => aIso(ahora());
+
+function fechaLarga(iso) { const f = aFecha(iso); return DIAS_SEMANA[f.getDay()] + ' ' + f.getDate() + ' de ' + MESES[f.getMonth()]; }
+function fechaCorta(iso) { const f = aFecha(iso); return f.getDate() + ' ' + MESES_CORTOS[f.getMonth()]; }
+const mayus = t => t.charAt(0).toUpperCase() + t.slice(1);
+
+function rangoSemana(lunes) {
+  const a = aFecha(lunes), b = aFecha(sumar(lunes, 4));
+  return a.getMonth() === b.getMonth()
+    ? a.getDate() + '–' + b.getDate() + ' ' + MESES_CORTOS[b.getMonth()]
+    : fechaCorta(lunes) + ' – ' + fechaCorta(sumar(lunes, 4));
+}
+const finDelDia = iso => { const h = HORARIO[diaSemana(iso)]; return new Date(iso + 'T' + h.fin); };
+const inicioDelDia = iso => { const h = HORARIO[diaSemana(iso)]; return new Date(iso + 'T' + h.inicio); };
+
+
+/* ===================== Estado ===================== */
+
+const SEMANAS_DATOS = SEMANAS.map((lunes, i) => ({ n: i + 1, lunes, dias: [sumar(lunes, 2), sumar(lunes, 4)] }));
+const TODOS_LOS_DIAS = SEMANAS_DATOS.flatMap(s => s.dias);
+
+let datos = cargarCache() || { version: 0, personas: [], dias: {}, historial: [] };
+let filtro = 'todas';
+let verPasadas = false;
+let yo = localStorage.getItem('acro-yo') || '';
+let guardando = 0;
+let cola = Promise.resolve();
+
+function cargarCache() { try { return JSON.parse(localStorage.getItem('acro-cache')); } catch (e) { return null; } }
+function guardarCache() { try { localStorage.setItem('acro-cache', JSON.stringify(datos)); localStorage.setItem('acro-cache-hora', new Date().toISOString()); } catch (e) {} }
+
+const dia = iso => datos.dias[iso] || { persona: '', estado: '', nota: '' };
+const hayActividad = iso => dia(iso).estado !== 'sin';
+const personaDe = nombre => datos.personas.find(p => p.nombre === nombre);
+const colorDe = nombre => (personaDe(nombre) || {}).color || '#94A3B8';
+const yaPaso = iso => finDelDia(iso) <= ahora();
+const semanaPasada = s => s.dias.every(yaPaso);
+const semanaActual = () => SEMANAS_DATOS.find(s => !semanaPasada(s));
+const inicial = n => (n || '?').trim().charAt(0).toUpperCase();
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+
+/* ===================== Servidor ===================== */
+
+async function pedir(accion) {
+  const r = await fetch(API + '?accion=' + accion + '&t=' + Date.now(), { cache: 'no-store' });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Error del servidor');
+  return j;
+}
+
+async function enviar(cuerpo) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(cuerpo) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Error del servidor');
+  return j;
+}
+
+async function cargar() {
+  if (!API) { pintarSinServidor(); return; }
+  try {
+    const j = await pedir('listar');
+    if (guardando) return; // no pisar un cambio que se está enviando
+    datos = { version: j.version, personas: j.personas, dias: j.dias, historial: j.historial };
+    guardarCache();
+    conexion(true);
+    pintar();
+    if (!yo && datos.personas.length) abrirYo();
+  } catch (e) {
+    conexion(false);
+    pintar();
+  }
+}
+
+function conexion(ok) {
+  const a = document.getElementById('avisoConexion');
+  if (ok) { a.classList.add('oculto'); return; }
+  const h = localStorage.getItem('acro-cache-hora');
+  a.textContent = 'Sin conexión con la hoja.' + (h ? ' Ves los turnos guardados a las ' + new Date(h).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + ' del ' + fechaCorta(aIso(new Date(h))) + '.' : '');
+  a.classList.remove('oculto');
+}
+
+/**
+ * Guarda cambios [{fecha, persona, estado, nota}]. Se ven al instante;
+ * si el servidor falla, se deshacen. Ofrece «Deshacer» durante unos segundos.
+ */
+function guardar(cambios, mensaje, { conDeshacer = true } = {}) {
+  cambios = cambios.filter(c => {
+    const a = dia(c.fecha);
+    return a.persona !== c.persona || a.estado !== c.estado || (a.nota || '') !== (c.nota || '');
+  });
+  if (!cambios.length) return;
+  const previos = cambios.map(c => ({ fecha: c.fecha, persona: dia(c.fecha).persona || '', estado: dia(c.fecha).estado || '', nota: dia(c.fecha).nota || '' }));
+  cambios.forEach(c => { datos.dias[c.fecha] = Object.assign({}, dia(c.fecha), c, { por: yo || 'Alguien', actualizado: new Date().toISOString() }); });
+  pintar();
+  guardando++;
+  marcarEstado('Guardando…');
+  cola = cola.then(async () => {
+    try {
+      const j = await enviar({ accion: 'guardar', quien: yo || 'Alguien', cambios });
+      datos = { version: j.version, personas: j.personas, dias: j.dias, historial: j.historial };
+      guardarCache();
+      conexion(true);
+      if (conDeshacer) avisar(mensaje, 'Deshacer', () => guardar(previos, 'Cambio deshecho', { conDeshacer: false }));
+      else avisar(mensaje);
+    } catch (e) {
+      previos.forEach(p => { datos.dias[p.fecha] = Object.assign({}, dia(p.fecha), p); });
+      avisar('No se ha podido guardar: ' + (navigator.onLine ? e.message : 'no hay conexión') + '.');
+    } finally {
+      guardando--;
+      marcarEstado(guardando ? 'Guardando…' : '');
+      pintar();
+    }
+  });
+}
+
+// Comprueba cada 30 s si alguien ha cambiado algo (solo con la app a la vista).
+setInterval(async () => {
+  if (!API || document.hidden || guardando) return;
+  try { const j = await pedir('version'); if (j.version !== datos.version) cargar(); } catch (e) {}
+}, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) cargar(); });
+
+
+/* ===================== Pintar ===================== */
+
+function pintar() {
+  pintarYo();
+  pintarProximo();
+  pintarResumen();
+  pintarLista();
+}
+
+function bola(nombre, extra = '') {
+  return '<span class="bola" style="background:' + (nombre ? colorDe(nombre) : 'var(--tenue)') + '"' + extra + '>' + esc(nombre ? inicial(nombre) : '?') + '</span>';
+}
+
+function pintarYo() {
+  document.getElementById('botonYo').innerHTML = bola(yo) + (yo ? esc(yo) : 'Soy…');
+}
+
+function proximosDias() {
+  const t = ahora();
+  return TODOS_LOS_DIAS.filter(iso => hayActividad(iso) && finDelDia(iso) > t);
+}
+
+function relativo(iso) {
+  const t = ahora();
+  if (inicioDelDia(iso) <= t) return 'En curso';
+  const dias = Math.round((aFecha(iso) - aFecha(aIso(t))) / 864e5);
+  if (dias === 0) return 'Hoy';
+  if (dias === 1) return 'Mañana';
+  return 'Dentro de ' + dias + ' días';
+}
+
+function pintarProximo() {
+  const caja = document.getElementById('proximo');
+  const lista = proximosDias();
+  if (!lista.length) { caja.innerHTML = '<div class="etiqueta">Próximo turno</div><div class="cuando">No quedan turnos este curso</div>'; return; }
+  const iso = lista[0], d = dia(iso), h = HORARIO[diaSemana(iso)];
+  let html = '<div class="etiqueta">Próximo turno <span class="pastilla">' + relativo(iso) + '</span></div>' +
+    '<div class="cuando">' + mayus(fechaLarga(iso)) + '</div>' +
+    '<div class="hora">' + h.inicio + ' a ' + h.fin + (d.nota ? ' · ' + esc(d.nota) : '') + '</div>' +
+    '<button type="button" class="quien icono" style="width:auto;height:auto;padding:0" data-editar="' + iso + '">' +
+    (d.persona ? bola(d.persona) + '<span style="color:' + colorDe(d.persona) + '">' + esc(d.persona) + '</span>'
+               : bola('') + '<span style="color:var(--aviso)">Sin asignar</span>') + '</button>';
+  if (yo && personaDe(yo)) {
+    const mio = lista.find(x => dia(x).persona === yo);
+    html += '<div class="mio">' + (mio === iso ? '<b>Te toca a ti.</b> No lo olvides.'
+      : mio ? 'Tu próximo turno: <b>' + fechaLarga(mio) + '</b>, de ' + HORARIO[diaSemana(mio)].inicio + ' a ' + HORARIO[diaSemana(mio)].fin + '.'
+      : 'No tienes más turnos asignados este curso.') + '</div>';
+  }
+  caja.innerHTML = html;
+}
+
+function cuentas() {
+  const c = {};
+  datos.personas.forEach(p => c[p.nombre] = { hechos: 0, pendientes: 0 });
+  let total = 0, asignados = 0;
+  TODOS_LOS_DIAS.forEach(iso => {
+    if (!hayActividad(iso)) return;
+    total++;
+    const p = dia(iso).persona;
+    if (p && c[p]) { asignados++; c[p][yaPaso(iso) ? 'hechos' : 'pendientes']++; }
+  });
+  return { c, total, asignados };
+}
+
+function pintarResumen() {
+  const { c, total, asignados } = cuentas();
+  const pct = total ? Math.round(asignados / total * 1000) / 10 : 0;
+  let barra = '';
+  datos.personas.forEach(p => { const n = c[p.nombre].hechos + c[p.nombre].pendientes; if (n) barra += '<i style="width:' + (n / total * 100) + '%;background:' + p.color + '"></i>'; });
+  let html = '<div class="tarjeta cobertura"><div class="fila"><div><div class="etq">Cobertura</div>' +
+    '<div class="num">' + String(pct).replace('.', ',') + ' %</div></div>' +
+    '<small>' + asignados + ' de ' + total + ' días asignados' + (total - asignados ? '<br><b style="color:var(--aviso)">' + (total - asignados) + ' sin asignar</b>' : '') + '</small></div>' +
+    '<div class="barra">' + barra + '</div></div>';
+  datos.personas.forEach(p => {
+    const x = c[p.nombre], n = x.hechos + x.pendientes;
+    html += '<div class="tarjeta persona" style="--c:' + p.color + '"><div class="nombre">' + esc(p.nombre) + '</div>' +
+      '<div class="num">' + n + ' <small>' + (n === 1 ? 'día' : 'días') + '</small></div>' +
+      '<div class="det">' + x.hechos + (x.hechos === 1 ? ' hecho' : ' hechos') + ' · ' + x.pendientes + (x.pendientes === 1 ? ' pendiente' : ' pendientes') + '</div></div>';
+  });
+  document.getElementById('resumen').innerHTML = html;
+}
+
+function opcionesPersona(actual, { semana = false, mixta = false, sinActividad = false } = {}) {
+  let html = '<option value=""' + (!actual && !mixta ? ' selected' : '') + '>Sin asignar</option>';
+  if (mixta) html += '<option value="" selected disabled>Repartida</option>';
+  datos.personas.forEach(p => html += '<option value="' + esc(p.nombre) + '"' + (p.nombre === actual && !mixta ? ' selected' : '') + '>' + esc(p.nombre) + '</option>');
+  if (!semana) html += '<option value="__sin"' + (sinActividad ? ' selected' : '') + '>Sin actividad</option>';
+  return html;
+}
+
+function claseSelect(persona, sinAct) {
+  if (sinAct) return 'elige';
+  return persona ? 'elige puesta' : 'elige libre';
+}
+
+function coincide(s, q) {
+  if (!q) return true;
+  const textos = ['semana ' + s.n, 'semana ' + pad(s.n), rangoSemana(s.lunes)];
+  s.dias.forEach(iso => {
+    const f = aFecha(iso), d = dia(iso);
+    textos.push(fechaLarga(iso), MESES[f.getMonth()], f.getDate() + '/' + (f.getMonth() + 1), pad(f.getDate()) + '/' + pad(f.getMonth() + 1), d.persona || 'sin asignar', d.nota || '', d.estado === 'sin' ? 'sin actividad' : '');
+  });
+  const t = sinTildes(textos.join(' | '));
+  return sinTildes(q).split(/\s+/).every(p => t.includes(p));
+}
+
+function pintarLista() {
+  const q = document.getElementById('buscar').value.trim();
+  const actual = semanaActual();
+  const pasadas = SEMANAS_DATOS.filter(semanaPasada);
+  const bp = document.getElementById('botonPasadas');
+  const mostrarPasadas = verPasadas || !!q;
+  bp.classList.toggle('oculto', !pasadas.length || !!q || filtro !== 'todas');
+  bp.textContent = verPasadas ? 'Ocultar las semanas pasadas' : 'Ver las ' + pasadas.length + ' semanas pasadas';
+
+  const visibles = SEMANAS_DATOS.filter(s => {
+    if (semanaPasada(s) && !mostrarPasadas && filtro === 'todas') return false;
+    if (filtro === 'pendientes' && !s.dias.some(iso => hayActividad(iso) && !dia(iso).persona && !yaPaso(iso))) return false;
+    if (filtro === 'mias' && !s.dias.some(iso => hayActividad(iso) && dia(iso).persona === yo)) return false;
+    return coincide(s, q);
+  });
+
+  const lista = document.getElementById('lista');
+  if (!datos.personas.length && API) { lista.innerHTML = '<div class="cargando">Cargando turnos…</div>'; return; }
+  if (!visibles.length) {
+    lista.innerHTML = '<div class="tarjeta vacio">' + (filtro === 'mias' && !yo ? 'Primero dime quién eres (botón de arriba a la derecha).'
+      : filtro === 'pendientes' ? 'No queda ningún turno sin asignar. ✓' : filtro === 'mias' ? 'No tienes turnos asignados.' : 'No hay semanas que coincidan con la búsqueda.') + '</div>';
+    return;
+  }
+
+  let html = '', mesActual = '';
+  const hoy = hoyIso();
+  visibles.forEach(s => {
+    const f = aFecha(s.lunes), mes = MESES[f.getMonth()] + ' ' + f.getFullYear();
+    if (mes !== mesActual) { html += '<h2 class="mes">' + mes + '</h2>'; mesActual = mes; }
+    const activos = s.dias.filter(hayActividad);
+    const personas = [...new Set(activos.map(iso => dia(iso).persona))];
+    const unica = personas.length === 1 ? personas[0] : '';
+    const mixta = personas.length > 1;
+    const esActual = actual && actual.n === s.n;
+    html += '<article class="tarjeta semana' + (esActual ? ' actual' : '') + (semanaPasada(s) ? ' pasada' : '') + '" id="semana-' + s.n + '">' +
+      '<div class="semana-cab"><div class="t">' + (esActual ? '<span class="ahora">Esta semana</span>' : '') + '<b>Semana ' + pad(s.n) + '</b>' +
+      '<small>' + rangoSemana(s.lunes) + '</small></div>' +
+      (activos.length
+        ? '<select class="' + (mixta ? 'elige mixta' : claseSelect(unica, false)) + '" style="--c:' + colorDe(unica) + '" data-semana="' + s.n + '" aria-label="Persona de toda la semana ' + s.n + '">' + opcionesPersona(unica, { semana: true, mixta }) + '</select>'
+        : '<span class="pastilla aviso" style="margin:0">Sin actividad</span>') +
+      '<button type="button" class="icono" data-compartir="' + s.n + '" aria-label="Compartir la semana ' + s.n + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>' +
+      '</div>';
+    s.dias.forEach(iso => {
+      const d = dia(iso), h = HORARIO[diaSemana(iso)], sinAct = d.estado === 'sin';
+      html += '<div class="dia' + (sinAct ? ' sin' : '') + (iso === hoy ? ' hoy' : '') + '">' +
+        '<div class="t"><b>' + h.nombre + ' ' + fechaCorta(iso) + '</b><small>' + (sinAct ? 'Sin actividad' : h.inicio + ' a ' + h.fin) + (iso === hoy ? ' · hoy' : '') + '</small>' +
+        (d.nota ? '<span class="nota">' + esc(d.nota) + '</span>' : '') + '</div>' +
+        '<select class="' + claseSelect(d.persona, sinAct) + '" style="--c:' + colorDe(d.persona) + '" data-dia="' + iso + '" aria-label="Persona del ' + fechaLarga(iso) + '">' + opcionesPersona(d.persona, { sinActividad: sinAct }) + '</select>' +
+        '<button type="button" class="icono" data-editar="' + iso + '" aria-label="Más opciones del ' + fechaLarga(iso) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>' +
+        '</div>';
+    });
+    html += '</article>';
+  });
+  lista.innerHTML = html;
+}
+
+function pintarSinServidor() {
+  document.getElementById('lista').innerHTML = '<div class="tarjeta vacio">Falta conectar la hoja de Google. Sigue los pasos de <b>servidor/Codigo.gs</b> y pon la URL /exec en <b>API_HOJA</b>.</div>';
+  pintarYo();
+}
+
+
+/* ===================== Eventos de la lista ===================== */
+
+document.getElementById('lista').addEventListener('change', e => {
+  const sel = e.target;
+  if (sel.dataset.dia) {
+    const iso = sel.dataset.dia, d = dia(iso);
+    if (sel.value === '__sin') guardar([{ fecha: iso, persona: d.persona || '', estado: 'sin', nota: d.nota || '' }], fechaLarga(iso) + ': sin actividad');
+    else guardar([{ fecha: iso, persona: sel.value, estado: '', nota: d.nota || '' }], mayus(fechaLarga(iso)) + ': ' + (sel.value || 'sin asignar'));
+  }
+  if (sel.dataset.semana) {
+    const s = SEMANAS_DATOS[sel.dataset.semana - 1];
+    const cambios = s.dias.filter(hayActividad).map(iso => ({ fecha: iso, persona: sel.value, estado: '', nota: dia(iso).nota || '' }));
+    guardar(cambios, 'Semana ' + pad(s.n) + ': ' + (sel.value || 'sin asignar'));
+  }
+});
+
+document.addEventListener('click', e => {
+  const ed = e.target.closest('[data-editar]');
+  if (ed) { abrirDia(ed.dataset.editar); return; }
+  const co = e.target.closest('[data-compartir]');
+  if (co) compartirSemana(SEMANAS_DATOS[co.dataset.compartir - 1]);
+});
+
+document.querySelectorAll('.segmentos button').forEach(b => b.addEventListener('click', () => {
+  filtro = b.dataset.filtro;
+  document.querySelectorAll('.segmentos button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  if (filtro === 'mias' && !yo) abrirYo();
+  pintarLista();
+}));
+
+document.getElementById('buscar').addEventListener('input', pintarLista);
+document.getElementById('botonPasadas').addEventListener('click', () => { verPasadas = !verPasadas; pintarLista(); });
+
+
+/* ===================== Hoja: editar un día ===================== */
+
+let diaEditando = null, personaElegida = '';
+
+function abrirDia(iso) {
+  diaEditando = iso;
+  const d = dia(iso), h = HORARIO[diaSemana(iso)];
+  personaElegida = d.persona || '';
+  document.getElementById('diaTitulo').textContent = mayus(fechaLarga(iso));
+  document.getElementById('diaSub').textContent = 'De ' + h.inicio + ' a ' + h.fin;
+  document.getElementById('diaActivo').checked = d.estado !== 'sin';
+  document.getElementById('diaNota').value = d.nota || '';
+  document.getElementById('diaUltimo').textContent = d.por && d.actualizado ? 'Último cambio: ' + d.por + ', ' + cuandoFue(d.actualizado) + '.' : '';
+  pintarChipsDia();
+  const ini = iso.replace(/-/g, '') + 'T' + h.inicio.replace(':', '') + '00', fin = iso.replace(/-/g, '') + 'T' + h.fin.replace(':', '') + '00';
+  document.getElementById('diaGoogle').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' +
+    encodeURIComponent('Turno Acrobalia' + (d.persona ? ' · ' + d.persona : '')) + '&dates=' + ini + '/' + fin + '&ctz=Europe/Madrid&details=' + encodeURIComponent(URL_APP);
+  document.getElementById('hojaDia').showModal();
+}
+
+function pintarChipsDia() {
+  const activo = document.getElementById('diaActivo').checked;
+  let html = '';
+  datos.personas.forEach(p => html += '<button type="button" class="chip" style="--c:' + p.color + '" data-elige="' + esc(p.nombre) + '" aria-pressed="' + (personaElegida === p.nombre) + '"' + (activo ? '' : ' disabled') + '>' + bola(p.nombre) + esc(p.nombre) + '</button>');
+  html += '<button type="button" class="chip ancho" data-elige="" aria-pressed="' + (!personaElegida) + '"' + (activo ? '' : ' disabled') + '>Sin asignar</button>';
+  const c = document.getElementById('diaChips');
+  c.innerHTML = html;
+  c.style.opacity = activo ? '1' : '.45';
+}
+
+document.getElementById('diaChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-elige]');
+  if (!b) return;
+  personaElegida = b.dataset.elige;
+  pintarChipsDia();
+});
+document.getElementById('diaActivo').addEventListener('change', pintarChipsDia);
+
+document.getElementById('hojaDia').addEventListener('close', () => {
+  if (document.getElementById('hojaDia').returnValue !== 'guardar' || !diaEditando) return;
+  const iso = diaEditando;
+  const activo = document.getElementById('diaActivo').checked;
+  const nota = document.getElementById('diaNota').value.trim();
+  guardar([{ fecha: iso, persona: personaElegida, estado: activo ? '' : 'sin', nota }],
+    mayus(fechaLarga(iso)) + ': ' + (activo ? (personaElegida || 'sin asignar') : 'sin actividad'));
+});
+
+
+/* ===================== Hoja: quién eres ===================== */
+
+function abrirYo() {
+  let html = '';
+  datos.personas.forEach(p => html += '<button type="submit" value="' + esc(p.nombre) + '" class="chip" style="--c:' + p.color + '" aria-pressed="' + (yo === p.nombre) + '">' + bola(p.nombre) + esc(p.nombre) + '</button>');
+  html += '<button type="submit" value="__otra" class="chip ancho" aria-pressed="' + (!!yo && !personaDe(yo)) + '">Otra persona</button>';
+  document.getElementById('yoChips').innerHTML = html;
+  document.getElementById('hojaYo').showModal();
+}
+document.getElementById('yoChips').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  e.preventDefault();
+  let nombre = b.value;
+  if (nombre === '__otra') { nombre = (prompt('¿Cómo te llamas?', personaDe(yo) ? '' : yo) || '').trim().slice(0, 40); if (!nombre) return; }
+  yo = nombre;
+  localStorage.setItem('acro-yo', yo);
+  document.getElementById('hojaYo').close();
+  pintar();
+});
+document.getElementById('botonYo').addEventListener('click', abrirYo);
+
+
+/* ===================== Reparto automático ===================== */
+
+let propuesta = [];
+
+function calcularReparto() {
+  const nombres = datos.personas.map(p => p.nombre);
+  if (!nombres.length) return [];
+  const { c } = cuentas();
+  const total = {}, ultima = {};
+  nombres.forEach(n => { total[n] = c[n].hechos + c[n].pendientes; ultima[n] = -99; });
+  SEMANAS_DATOS.forEach((s, i) => s.dias.forEach(iso => { const p = dia(iso).persona; if (p && hayActividad(iso) && ultima[p] !== undefined) ultima[p] = Math.max(ultima[p], i); }));
+
+  const resultado = [];
+  const asignadaEn = i => { // persona de la semana i (ya asignada o propuesta)
+    const s = SEMANAS_DATOS[i];
+    if (!s) return '';
+    const prop = resultado.find(r => r.n === s.n);
+    if (prop) return prop.persona;
+    const ps = s.dias.filter(hayActividad).map(iso => dia(iso).persona).filter(Boolean);
+    return ps[0] || '';
+  };
+
+  SEMANAS_DATOS.forEach((s, i) => {
+    const libres = s.dias.filter(iso => hayActividad(iso) && !dia(iso).persona && !yaPaso(iso));
+    if (!libres.length) return;
+    // Si la semana ya tiene a alguien en el otro día, se completa con esa persona.
+    const yaEsta = s.dias.map(iso => dia(iso).persona).find(Boolean);
+    let elegida = yaEsta && total[yaEsta] !== undefined ? yaEsta : '';
+    if (!elegida) {
+      const vecinas = [asignadaEn(i - 1), asignadaEn(i + 1)];
+      const orden = nombres.slice().sort((a, b) =>
+        (vecinas.includes(a) - vecinas.includes(b)) || (total[a] - total[b]) || (ultima[a] - ultima[b]) || (nombres.indexOf(a) - nombres.indexOf(b)));
+      elegida = orden[0];
+    }
+    total[elegida] += libres.length;
+    ultima[elegida] = i;
+    resultado.push({ n: s.n, lunes: s.lunes, persona: elegida, dias: libres });
+  });
+  return resultado;
+}
+
+document.getElementById('botonReparto').addEventListener('click', () => {
+  propuesta = calcularReparto();
+  const sub = document.getElementById('repartoSub'), lista = document.getElementById('repartoLista'), boton = document.getElementById('repartoAplicar');
+  if (!propuesta.length) {
+    sub.textContent = 'No queda ningún día pendiente sin asignar.';
+    lista.innerHTML = '';
+    boton.classList.add('oculto');
+  } else {
+    const nd = propuesta.reduce((a, r) => a + r.dias.length, 0);
+    sub.textContent = 'Propuesta para ' + nd + (nd === 1 ? ' día sin asignar' : ' días sin asignar') + ', por semanas completas, equilibrando el total de cada persona y evitando que alguien repita dos semanas seguidas. Revísala antes de aplicarla; luego podrás cambiar cualquier día.';
+    const fin = {};
+    datos.personas.forEach(p => { const x = cuentas().c[p.nombre]; fin[p.nombre] = x.hechos + x.pendientes; });
+    propuesta.forEach(r => fin[r.persona] += r.dias.length);
+    lista.innerHTML = propuesta.map(r => '<div class="item" style="display:flex;align-items:center;gap:10px">' + bola(r.persona) +
+      '<div style="flex:1"><b>Semana ' + pad(r.n) + '</b> · ' + rangoSemana(r.lunes) + '<small>' + r.dias.map(iso => HORARIO[diaSemana(iso)].nombre.toLowerCase()).join(' y ') + '</small></div>' +
+      '<b style="color:' + colorDe(r.persona) + '">' + esc(r.persona) + '</b></div>').join('') +
+      '<div class="item"><small>Total al final del curso</small>' + datos.personas.map(p => '<b style="color:' + p.color + '">' + esc(p.nombre) + ' ' + fin[p.nombre] + '</b>').join(' · ') + '</div>';
+    boton.classList.remove('oculto');
+  }
+  document.getElementById('hojaReparto').showModal();
+});
+
+document.getElementById('hojaReparto').addEventListener('close', () => {
+  if (document.getElementById('hojaReparto').returnValue !== 'aplicar' || !propuesta.length) return;
+  const cambios = propuesta.flatMap(r => r.dias.map(iso => ({ fecha: iso, persona: r.persona, estado: '', nota: dia(iso).nota || '' })));
+  guardar(cambios, 'Reparto aplicado a ' + propuesta.length + (propuesta.length === 1 ? ' semana' : ' semanas'));
+});
+
+
+/* ===================== Calendario ===================== */
+
+let personaCal = '';
+
+function abrirCalendario() {
+  personaCal = personaDe(yo) ? yo : (datos.personas[0] || {}).nombre || '';
+  pintarCal();
+  document.getElementById('hojaCalendario').showModal();
+}
+function pintarCal() {
+  document.getElementById('calChips').innerHTML = datos.personas.map(p => '<button type="button" class="chip" style="--c:' + p.color + '" data-cal="' + esc(p.nombre) + '" aria-pressed="' + (personaCal === p.nombre) + '">' + bola(p.nombre) + esc(p.nombre) + '</button>').join('') +
+    '<button type="button" class="chip ancho" data-cal="" aria-pressed="' + (!personaCal) + '">Todos los turnos</button>';
+  document.getElementById('calUrl').value = API ? API + '?accion=ics' + (personaCal ? '&persona=' + encodeURIComponent(personaCal) : '') : '';
+}
+document.getElementById('calChips').addEventListener('click', e => { const b = e.target.closest('[data-cal]'); if (b) { personaCal = b.dataset.cal; pintarCal(); } });
+document.getElementById('botonCalendario').addEventListener('click', abrirCalendario);
+document.getElementById('calCopiar').addEventListener('click', async () => {
+  const v = document.getElementById('calUrl').value;
+  try { await navigator.clipboard.writeText(v); avisar('Enlace copiado ✓'); } catch (e) { document.getElementById('calUrl').select(); }
+});
+document.getElementById('calDescargar').addEventListener('click', () => {
+  const sello = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const l = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Acrobaliapp//Turnos//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'X-WR-CALNAME:Acrobaliapp' + (personaCal ? ' · ' + personaCal : ''), 'X-WR-TIMEZONE:Europe/Madrid'];
+  let n = 0;
+  TODOS_LOS_DIAS.forEach(iso => {
+    const d = dia(iso);
+    if (!hayActividad(iso) || !d.persona || (personaCal && d.persona !== personaCal)) return;
+    const h = HORARIO[diaSemana(iso)], f = iso.replace(/-/g, '');
+    l.push('BEGIN:VEVENT', 'UID:acrobaliapp-' + iso + '@egarluq292.github.io', 'DTSTAMP:' + sello,
+      'DTSTART;TZID=Europe/Madrid:' + f + 'T' + h.inicio.replace(':', '') + '00', 'DTEND;TZID=Europe/Madrid:' + f + 'T' + h.fin.replace(':', '') + '00',
+      'SUMMARY:Turno Acrobalia · ' + d.persona.replace(/[,;\\]/g, ' '), 'END:VEVENT');
+    n++;
+  });
+  l.push('END:VCALENDAR');
+  if (!n) { avisar('No hay turnos asignados que descargar.'); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([l.join('\r\n')], { type: 'text/calendar' }));
+  a.download = 'turnos-acrobaliapp' + (personaCal ? '-' + sinTildes(personaCal) : '') + '.ics';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+
+/* ===================== Historial ===================== */
+
+function cuandoFue(iso) {
+  const f = new Date(iso);
+  if (isNaN(f)) return '';
+  const min = Math.round((Date.now() - f) / 60000);
+  if (min < 1) return 'ahora mismo';
+  if (min < 60) return 'hace ' + min + ' min';
+  if (min < 60 * 24 && f.getDate() === new Date().getDate()) return 'hoy a las ' + f.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  return 'el ' + fechaCorta(aIso(f)) + ' a las ' + f.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+}
+
+document.getElementById('botonHistorial').addEventListener('click', () => {
+  const h = datos.historial || [];
+  document.getElementById('historialLista').innerHTML = h.length ? h.map(x =>
+    '<div class="item"><b>' + esc(HORARIO[diaSemana(x.fecha)] ? HORARIO[diaSemana(x.fecha)].nombre + ' ' + fechaCorta(x.fecha) : x.fecha) + '</b>: ' +
+    esc(x.antes) + ' <span class="flecha">→</span> <b>' + esc(x.despues) + '</b><small>' + esc(x.quien) + ' · ' + cuandoFue(x.cuando) + '</small></div>').join('')
+    : '<p class="ayuda">Todavía no hay cambios.</p>';
+  document.getElementById('hojaHistorial').showModal();
+});
+
+
+/* ===================== Compartir ===================== */
+
+async function compartirSemana(s) {
+  const lineas = ['🎪 Acrobalia · Semana ' + pad(s.n) + ' (' + rangoSemana(s.lunes) + ')'];
+  s.dias.forEach(iso => {
+    const d = dia(iso), h = HORARIO[diaSemana(iso)];
+    lineas.push('• ' + h.nombre + ' ' + fechaCorta(iso) + ', ' + h.inicio + '–' + h.fin + ': ' +
+      (d.estado === 'sin' ? 'sin actividad' : (d.persona || 'sin asignar')) + (d.nota ? ' (' + d.nota + ')' : ''));
+  });
+  lineas.push('', URL_APP);
+  const texto = lineas.join('\n');
+  try {
+    if (navigator.share) await navigator.share({ text: texto });
+    else { await navigator.clipboard.writeText(texto); avisar('Texto copiado: pégalo en WhatsApp ✓'); }
+  } catch (e) { /* cancelado */ }
+}
+
+
+/* ===================== Avisos ===================== */
+
+let temporizador = null;
+function avisar(texto, boton, accion) {
+  const t = document.getElementById('toast');
+  t.querySelector('span').textContent = texto;
+  const b = t.querySelector('button');
+  b.textContent = boton || '';
+  b.classList.toggle('oculto', !boton);
+  b.onclick = () => { t.classList.add('oculto'); if (accion) accion(); };
+  t.classList.remove('oculto');
+  clearTimeout(temporizador);
+  temporizador = setTimeout(() => t.classList.add('oculto'), boton ? 7000 : 3500);
+}
+function marcarEstado(texto) {
+  const e = document.getElementById('estado');
+  e.textContent = texto;
+  e.classList.toggle('oculto', !texto);
+}
+
+
+/* ===================== Arranque ===================== */
+
+pintar();
+cargar();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
