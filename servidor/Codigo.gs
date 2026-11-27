@@ -33,6 +33,9 @@ const HORARIO = {
   5: { inicio: '19:15', fin: '20:15' }  // viernes
 };
 
+// Colores para las personas nuevas (se elige el primero que no use nadie activo).
+const PALETA = ['#2F80C9', '#8E4FD1', '#2E9B5F', '#E07A2E', '#D64571', '#0F9AA8', '#B8860B', '#5B6BD6', '#C0392B', '#6D8B2F'];
+
 const PERSONAS_INICIALES = [
   ['Daniela', '#2F80C9'],
   ['Lourdes', '#8E4FD1'],
@@ -78,9 +81,11 @@ function asegurarHojas_() {
   let personas = libro.getSheetByName(HOJA_PERSONAS);
   if (!personas) {
     personas = libro.insertSheet(HOJA_PERSONAS);
-    personas.getRange(1, 1, 1, 2).setValues([['nombre', 'color']]).setFontWeight('bold');
+    personas.getRange(1, 1, 1, 3).setValues([['nombre', 'color', 'estado']]).setFontWeight('bold');
     personas.getRange(2, 1, PERSONAS_INICIALES.length, 2).setValues(PERSONAS_INICIALES);
     personas.setFrozenRows(1);
+  } else if (!personas.getRange(1, 3).getValue()) {
+    personas.getRange(1, 3).setValue('estado').setFontWeight('bold'); // hojas creadas con la versión anterior
   }
 
   let historial = libro.getSheetByName(HOJA_HISTORIAL);
@@ -158,6 +163,10 @@ function doPost(e) {
       guardar_(datos.cambios || [], limpiar_(datos.quien, 40) || 'Alguien');
       return json_(estado_());
     }
+    if (datos.accion === 'persona') {
+      persona_(datos.op, limpiar_(datos.nombre, 30), limpiar_(datos.quien, 40) || 'Alguien');
+      return json_(estado_());
+    }
     return json_({ ok: false, error: 'Acción desconocida' });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
@@ -170,7 +179,7 @@ function guardar_(cambios, quien) {
   if (!Array.isArray(cambios) || !cambios.length) return;
   if (cambios.length > 120) throw new Error('Demasiados cambios a la vez');
 
-  const nombres = leerPersonas_().map(function (x) { return x.nombre; });
+  const nombres = leerPersonas_().filter(function (x) { return !x.baja; }).map(function (x) { return x.nombre; });
   const turnos = SpreadsheetApp.getActive().getSheetByName(HOJA_TURNOS);
   const datos = turnos.getDataRange().getValues();
   const filaDe = {};
@@ -251,9 +260,62 @@ function estado_() {
 
 function leerPersonas_() {
   const h = SpreadsheetApp.getActive().getSheetByName(HOJA_PERSONAS);
-  return h.getDataRange().getValues().slice(1)
+  return h.getRange(1, 1, Math.max(h.getLastRow(), 1), 3).getValues().slice(1)
     .filter(function (f) { return String(f[0]).trim(); })
-    .map(function (f) { return { nombre: String(f[0]).trim(), color: String(f[1] || '#64748B').trim() }; });
+    .map(function (f) {
+      return { nombre: String(f[0]).trim(), color: String(f[1] || '#64748B').trim(), baja: String(f[2]).trim().toLowerCase() === 'baja' };
+    });
+}
+
+
+/* ============ Altas y bajas de personas ============ */
+
+function persona_(op, nombre, quien) {
+  if (!nombre) throw new Error('Falta el nombre');
+  const hoja = SpreadsheetApp.getActive().getSheetByName(HOJA_PERSONAS);
+  const filas = hoja.getRange(1, 1, Math.max(hoja.getLastRow(), 1), 3).getValues();
+  const clave = function (t) { return String(t).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+  let fila = 0;
+  for (let i = 1; i < filas.length; i++) if (clave(filas[i][0]) === clave(nombre)) { fila = i + 1; break; }
+  const ahora = new Date().toISOString();
+  const registro = [];
+
+  if (op === 'alta') {
+    if (fila && String(filas[fila - 1][2]).toLowerCase() !== 'baja') throw new Error('Ya existe una persona llamada ' + filas[fila - 1][0]);
+    if (fila) {
+      hoja.getRange(fila, 3).setValue('');
+      registro.push([ahora, quien, 'Personas', 'de baja', 'Vuelve ' + filas[fila - 1][0]]);
+    } else {
+      const usados = leerPersonas_().filter(function (x) { return !x.baja; }).map(function (x) { return x.color.toUpperCase(); });
+      const libre = PALETA.filter(function (c) { return usados.indexOf(c.toUpperCase()) < 0; })[0] || PALETA[filas.length % PALETA.length];
+      hoja.getRange(hoja.getLastRow() + 1, 1, 1, 3).setValues([[nombre, libre, '']]);
+      registro.push([ahora, quien, 'Personas', '—', 'Alta de ' + nombre]);
+    }
+  } else if (op === 'baja') {
+    if (!fila) throw new Error('Persona desconocida: ' + nombre);
+    const real = String(filas[fila - 1][0]).trim();
+    hoja.getRange(fila, 3).setValue('baja');
+    registro.push([ahora, quien, 'Personas', real, 'Baja de ' + real]);
+    // Sus turnos de hoy en adelante vuelven a quedar sin asignar.
+    const hoy = Utilities.formatDate(new Date(), 'Europe/Madrid', 'yyyy-MM-dd');
+    const turnos = SpreadsheetApp.getActive().getSheetByName(HOJA_TURNOS);
+    const datos = turnos.getDataRange().getValues();
+    for (let i = 1; i < datos.length; i++) {
+      const fecha = isoDe_(datos[i][0]);
+      if (String(datos[i][1]) !== real || fecha < hoy) continue;
+      turnos.getRange(i + 1, 1).setNumberFormat('@');
+      turnos.getRange(i + 1, 1, 1, 6).setValues([[fecha, '', datos[i][2], datos[i][3], ahora, quien]]);
+      registro.push([ahora, quien, fecha, describir_(real, datos[i][2], datos[i][3]), describir_('', datos[i][2], datos[i][3])]);
+    }
+  } else {
+    throw new Error('Operación desconocida');
+  }
+
+  const h = SpreadsheetApp.getActive().getSheetByName(HOJA_HISTORIAL);
+  const desde = h.getLastRow() + 1;
+  h.getRange(desde, 3, registro.length, 1).setNumberFormat('@');
+  h.getRange(desde, 1, registro.length, CAMPOS_HISTORIAL.length).setValues(registro);
+  subirVersion_();
 }
 
 

@@ -64,7 +64,7 @@ button { cursor: pointer; }
 .cabecera { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
 .cabecera img { width: 46px; height: 46px; border-radius: 12px; flex: none; }
 .cabecera h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.01em; color: var(--acento); }
-.cabecera p { margin: 1px 0 0; color: var(--suave); font-size: 13px; }
+.cabecera p { margin: 1px 0 0; color: var(--suave); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cabecera .titulo { flex: 1; min-width: 0; }
 .yo {
   display: flex; align-items: center; gap: 8px; border: 1px solid var(--borde); background: var(--gris-suave);
@@ -105,7 +105,8 @@ button { cursor: pointer; }
 .persona .num { font-size: 26px; font-weight: 800; line-height: 1.15; }
 .persona .num small { font-size: 13px; font-weight: 600; color: var(--suave); }
 .persona .det { font-size: 12px; color: var(--suave); }
-@media (min-width: 640px) { .resumen { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 639px) { .resumen .persona.sola { grid-column: 1 / -1; } }
+@media (min-width: 640px) { .resumen { grid-template-columns: repeat(var(--cols, 4), 1fr); } }
 
 /* ---------- Barra de herramientas ---------- */
 .herramientas { margin-top: 12px; display: grid; gap: 10px; }
@@ -114,7 +115,7 @@ button { cursor: pointer; }
 .segmentos button[aria-pressed="true"] { background: var(--acento); color: #fff; }
 .buscar { display: flex; align-items: center; gap: 8px; padding: 0 14px; }
 .buscar input { flex: 1; border: 0; background: none; padding: 12px 0; outline: none; min-width: 0; }
-.acciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.acciones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .accion { padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 600; font-size: 13px; border: 1px solid var(--borde); }
 .accion svg { width: 22px; height: 22px; color: var(--acento); }
 .accion:active, .boton:active, .icono:active { transform: scale(.97); }
@@ -254,15 +255,19 @@ dialog::backdrop { background: rgba(15, 23, 42, .45); }
     <div class="acciones">
       <button class="tarjeta accion" type="button" id="botonReparto">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
-        Reparto automático
+        Reparto
       </button>
       <button class="tarjeta accion" type="button" id="botonCalendario">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-        Mi calendario
+        Calendario
       </button>
       <button class="tarjeta accion" type="button" id="botonHistorial">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
         Historial
+      </button>
+      <button class="tarjeta accion" type="button" id="botonPersonas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>
+        Personas
       </button>
     </div>
   </section>
@@ -325,6 +330,17 @@ dialog::backdrop { background: rgba(15, 23, 42, .45); }
       <p class="ayuda"><b>Opción 2 · Descargar un archivo .ics</b> con los turnos de ahora. Si luego cambian, no se actualiza.</p>
       <button class="boton" type="button" id="calDescargar" style="width:100%;margin-top:8px">Descargar .ics</button>
     </div>
+  </div>
+  <div class="botones"><button class="boton ancho" value="cerrar" type="submit">Cerrar</button></div>
+</form></dialog>
+
+<!-- Hoja: personas -->
+<dialog id="hojaPersonas"><form method="dialog" class="hoja">
+  <h2>Personas</h2>
+  <p class="sub">Quien se da de baja deja libres sus turnos de hoy en adelante; los pasados se conservan. Se puede reactivar cuando haga falta.</p>
+  <div class="cuerpo">
+    <div class="lista" id="personasLista"></div>
+    <div class="copiar"><input class="campo" id="personaNueva" maxlength="30" placeholder="Nombre de la persona nueva" autocomplete="off"><button class="boton principal" type="button" id="personaAnadir">Añadir</button></div>
   </div>
   <div class="botones"><button class="boton ancho" value="cerrar" type="submit">Cerrar</button></div>
 </form></dialog>
@@ -416,6 +432,7 @@ function guardarCache() { try { localStorage.setItem('acro-cache', JSON.stringif
 const dia = iso => datos.dias[iso] || { persona: '', estado: '', nota: '' };
 const hayActividad = iso => dia(iso).estado !== 'sin';
 const personaDe = nombre => datos.personas.find(p => p.nombre === nombre);
+const activas = () => datos.personas.filter(p => !p.baja);
 const colorDe = nombre => (personaDe(nombre) || {}).color || '#94A3B8';
 const yaPaso = iso => finDelDia(iso) <= ahora();
 const semanaPasada = s => s.dias.every(yaPaso);
@@ -591,19 +608,26 @@ function pintarResumen() {
     '<div class="num">' + String(pct).replace('.', ',') + ' %</div></div>' +
     '<small>' + asignados + ' de ' + total + ' días asignados' + (total - asignados ? '<br><b style="color:var(--aviso)">' + (total - asignados) + ' sin asignar</b>' : '') + '</small></div>' +
     '<div class="barra">' + barra + '</div></div>';
-  datos.personas.forEach(p => {
+  const lista = activas();
+  lista.forEach((p, i) => {
     const x = c[p.nombre], n = x.hechos + x.pendientes;
-    html += '<div class="tarjeta persona" style="--c:' + p.color + '"><div class="nombre">' + esc(p.nombre) + '</div>' +
+    const sola = lista.length % 2 === 1 && i === lista.length - 1;
+    html += '<div class="tarjeta persona' + (sola ? ' sola' : '') + '" style="--c:' + p.color + '"><div class="nombre">' + esc(p.nombre) + '</div>' +
       '<div class="num">' + n + ' <small>' + (n === 1 ? 'día' : 'días') + '</small></div>' +
       '<div class="det">' + x.hechos + (x.hechos === 1 ? ' hecho' : ' hechos') + ' · ' + x.pendientes + (x.pendientes === 1 ? ' pendiente' : ' pendientes') + '</div></div>';
   });
-  document.getElementById('resumen').innerHTML = html;
+  const r = document.getElementById('resumen');
+  r.innerHTML = html;
+  const n = lista.length;
+  r.style.setProperty('--cols', n <= 4 ? Math.max(n, 1) : (n % 3 === 0 || n === 5 ? 3 : 4));
 }
 
 function opcionesPersona(actual, { semana = false, mixta = false, sinActividad = false } = {}) {
   let html = '<option value=""' + (!actual && !mixta ? ' selected' : '') + '>Sin asignar</option>';
   if (mixta) html += '<option value="" selected disabled>Repartida</option>';
-  datos.personas.forEach(p => html += '<option value="' + esc(p.nombre) + '"' + (p.nombre === actual && !mixta ? ' selected' : '') + '>' + esc(p.nombre) + '</option>');
+  activas().forEach(p => html += '<option value="' + esc(p.nombre) + '"' + (p.nombre === actual && !mixta ? ' selected' : '') + '>' + esc(p.nombre) + '</option>');
+  const deBaja = personaDe(actual);
+  if (actual && !mixta && deBaja && deBaja.baja) html += '<option value="' + esc(actual) + '" selected disabled>' + esc(actual) + ' (de baja)</option>';
   if (!semana) html += '<option value="__sin"' + (sinActividad ? ' selected' : '') + '>Sin actividad</option>';
   return html;
 }
@@ -743,7 +767,7 @@ function abrirDia(iso) {
 function pintarChipsDia() {
   const activo = document.getElementById('diaActivo').checked;
   let html = '';
-  datos.personas.forEach(p => html += '<button type="button" class="chip" style="--c:' + p.color + '" data-elige="' + esc(p.nombre) + '" aria-pressed="' + (personaElegida === p.nombre) + '"' + (activo ? '' : ' disabled') + '>' + bola(p.nombre) + esc(p.nombre) + '</button>');
+  activas().forEach(p => html += '<button type="button" class="chip" style="--c:' + p.color + '" data-elige="' + esc(p.nombre) + '" aria-pressed="' + (personaElegida === p.nombre) + '"' + (activo ? '' : ' disabled') + '>' + bola(p.nombre) + esc(p.nombre) + '</button>');
   html += '<button type="button" class="chip ancho" data-elige="" aria-pressed="' + (!personaElegida) + '"' + (activo ? '' : ' disabled') + '>Sin asignar</button>';
   const c = document.getElementById('diaChips');
   c.innerHTML = html;
@@ -772,7 +796,7 @@ document.getElementById('hojaDia').addEventListener('close', () => {
 
 function abrirYo() {
   let html = '';
-  datos.personas.forEach(p => html += '<button type="submit" value="' + esc(p.nombre) + '" class="chip" style="--c:' + p.color + '" aria-pressed="' + (yo === p.nombre) + '">' + bola(p.nombre) + esc(p.nombre) + '</button>');
+  activas().forEach(p => html += '<button type="submit" value="' + esc(p.nombre) + '" class="chip" style="--c:' + p.color + '" aria-pressed="' + (yo === p.nombre) + '">' + bola(p.nombre) + esc(p.nombre) + '</button>');
   html += '<button type="submit" value="__otra" class="chip ancho" aria-pressed="' + (!!yo && !personaDe(yo)) + '">Otra persona</button>';
   document.getElementById('yoChips').innerHTML = html;
   document.getElementById('hojaYo').showModal();
@@ -796,7 +820,7 @@ document.getElementById('botonYo').addEventListener('click', abrirYo);
 let propuesta = [];
 
 function calcularReparto() {
-  const nombres = datos.personas.map(p => p.nombre);
+  const nombres = activas().map(p => p.nombre);
   if (!nombres.length) return [];
   const { c } = cuentas();
   const total = {}, ultima = {};
@@ -843,12 +867,12 @@ document.getElementById('botonReparto').addEventListener('click', () => {
     const nd = propuesta.reduce((a, r) => a + r.dias.length, 0);
     sub.textContent = 'Propuesta para ' + nd + (nd === 1 ? ' día sin asignar' : ' días sin asignar') + ', por semanas completas, equilibrando el total de cada persona y evitando que alguien repita dos semanas seguidas. Revísala antes de aplicarla; luego podrás cambiar cualquier día.';
     const fin = {};
-    datos.personas.forEach(p => { const x = cuentas().c[p.nombre]; fin[p.nombre] = x.hechos + x.pendientes; });
+    activas().forEach(p => { const x = cuentas().c[p.nombre]; fin[p.nombre] = x.hechos + x.pendientes; });
     propuesta.forEach(r => fin[r.persona] += r.dias.length);
     lista.innerHTML = propuesta.map(r => '<div class="item" style="display:flex;align-items:center;gap:10px">' + bola(r.persona) +
       '<div style="flex:1"><b>Semana ' + pad(r.n) + '</b> · ' + rangoSemana(r.lunes) + '<small>' + r.dias.map(iso => HORARIO[diaSemana(iso)].nombre.toLowerCase()).join(' y ') + '</small></div>' +
       '<b style="color:' + colorDe(r.persona) + '">' + esc(r.persona) + '</b></div>').join('') +
-      '<div class="item"><small>Total al final del curso</small>' + datos.personas.map(p => '<b style="color:' + p.color + '">' + esc(p.nombre) + ' ' + fin[p.nombre] + '</b>').join(' · ') + '</div>';
+      '<div class="item"><small>Total al final del curso</small>' + activas().map(p => '<b style="color:' + p.color + '">' + esc(p.nombre) + ' ' + fin[p.nombre] + '</b>').join(' · ') + '</div>';
     boton.classList.remove('oculto');
   }
   document.getElementById('hojaReparto').showModal();
@@ -866,12 +890,12 @@ document.getElementById('hojaReparto').addEventListener('close', () => {
 let personaCal = '';
 
 function abrirCalendario() {
-  personaCal = personaDe(yo) ? yo : (datos.personas[0] || {}).nombre || '';
+  personaCal = personaDe(yo) && !personaDe(yo).baja ? yo : (activas()[0] || {}).nombre || '';
   pintarCal();
   document.getElementById('hojaCalendario').showModal();
 }
 function pintarCal() {
-  document.getElementById('calChips').innerHTML = datos.personas.map(p => '<button type="button" class="chip" style="--c:' + p.color + '" data-cal="' + esc(p.nombre) + '" aria-pressed="' + (personaCal === p.nombre) + '">' + bola(p.nombre) + esc(p.nombre) + '</button>').join('') +
+  document.getElementById('calChips').innerHTML = activas().map(p => '<button type="button" class="chip" style="--c:' + p.color + '" data-cal="' + esc(p.nombre) + '" aria-pressed="' + (personaCal === p.nombre) + '">' + bola(p.nombre) + esc(p.nombre) + '</button>').join('') +
     '<button type="button" class="chip ancho" data-cal="" aria-pressed="' + (!personaCal) + '">Todos los turnos</button>';
   document.getElementById('calUrl').value = API ? API + '?accion=ics' + (personaCal ? '&persona=' + encodeURIComponent(personaCal) : '') : '';
 }
@@ -905,6 +929,70 @@ document.getElementById('calDescargar').addEventListener('click', () => {
 });
 
 
+/* ===================== Personas: altas y bajas ===================== */
+
+function pendientesDe(nombre) {
+  const hoy = hoyIso();
+  return TODOS_LOS_DIAS.filter(iso => iso >= hoy && hayActividad(iso) && dia(iso).persona === nombre).length;
+}
+
+function pintarPersonas() {
+  const fila = (p, boton) => '<div class="item" style="display:flex;align-items:center;gap:10px">' + bola(p.nombre) +
+    '<div style="flex:1;min-width:0"><b>' + esc(p.nombre) + '</b><small>' + (p.baja ? (n => n + (n === 1 ? ' turno hecho' : ' turnos hechos'))(cuentas().c[p.nombre].hechos) : (n => n + (n === 1 ? ' turno pendiente' : ' turnos pendientes'))(pendientesDe(p.nombre))) + '</small></div>' + boton + '</div>';
+  const act = activas(), bajas = datos.personas.filter(p => p.baja);
+  let html = act.map(p => fila(p, '<button type="button" class="boton" style="padding:8px 12px;font-size:13px" data-baja="' + esc(p.nombre) + '">Dar de baja</button>')).join('');
+  if (bajas.length) html += '<div class="item" style="border:0;padding-bottom:0"><small>De baja</small></div>' +
+    bajas.map(p => fila(p, '<button type="button" class="boton" style="padding:8px 12px;font-size:13px" data-reactivar="' + esc(p.nombre) + '">Reactivar</button>')).join('');
+  document.getElementById('personasLista').innerHTML = html;
+}
+
+async function accionPersona(op, nombre, mensaje) {
+  marcarEstado('Guardando…');
+  guardando++;
+  try {
+    const j = await enviar({ accion: 'persona', op, nombre, quien: yo || 'Alguien' });
+    datos = { version: j.version, personas: j.personas, dias: normalizarDias(j.dias), historial: j.historial };
+    guardarCache();
+    avisar(mensaje);
+  } catch (e) {
+    avisar('No se ha podido guardar: ' + (navigator.onLine ? e.message : 'no hay conexión') + '.');
+  } finally {
+    guardando--;
+    marcarEstado('');
+    pintar();
+    if (document.getElementById('hojaPersonas').open) pintarPersonas();
+  }
+}
+
+document.getElementById('botonPersonas').addEventListener('click', () => {
+  pintarPersonas();
+  document.getElementById('personaNueva').value = '';
+  document.getElementById('hojaPersonas').showModal();
+});
+
+document.getElementById('personasLista').addEventListener('click', e => {
+  const b = e.target.closest('[data-baja]'), r = e.target.closest('[data-reactivar]');
+  if (b) {
+    const nombre = b.dataset.baja, n = pendientesDe(nombre);
+    const texto = '¿Dar de baja a ' + nombre + '?\n\n' + (n ? (n === 1 ? 'Su turno pendiente quedará' : 'Sus ' + n + ' turnos pendientes quedarán') + ' sin asignar.' : 'No tiene turnos pendientes.') + ' Los turnos pasados se conservan y podrás reactivar a esta persona después.';
+    if (confirm(texto)) accionPersona('baja', nombre, 'Baja de ' + nombre + (n ? ': ' + n + (n === 1 ? ' turno queda libre' : ' turnos quedan libres') : ''));
+  }
+  if (r) accionPersona('alta', r.dataset.reactivar, 'Se ha reactivado a ' + r.dataset.reactivar);
+});
+
+function anadirPersona() {
+  const campo = document.getElementById('personaNueva');
+  const nombre = campo.value.trim().replace(/\s+/g, ' ');
+  if (!nombre) { campo.focus(); return; }
+  const igual = datos.personas.find(p => sinTildes(p.nombre) === sinTildes(nombre));
+  if (igual && !igual.baja) { avisar('Ya existe ' + igual.nombre + '.'); return; }
+  campo.value = '';
+  accionPersona('alta', igual ? igual.nombre : nombre, (igual ? 'Se ha reactivado a ' + igual.nombre : 'Se ha añadido a ' + nombre));
+}
+document.getElementById('personaAnadir').addEventListener('click', anadirPersona);
+document.getElementById('personaNueva').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); anadirPersona(); } });
+
+
 /* ===================== Historial ===================== */
 
 function cuandoFue(iso) {
@@ -927,8 +1015,9 @@ function fechaIso(t) {
 document.getElementById('botonHistorial').addEventListener('click', () => {
   const h = (datos.historial || []).map(x => Object.assign({}, x, { fecha: fechaIso(x.fecha) }));
   document.getElementById('historialLista').innerHTML = h.length ? h.map(x =>
-    '<div class="item"><b>' + esc(HORARIO[diaSemana(x.fecha)] ? HORARIO[diaSemana(x.fecha)].nombre + ' ' + fechaCorta(x.fecha) : x.fecha) + '</b>: ' +
-    esc(x.antes) + ' <span class="flecha">→</span> <b>' + esc(x.despues) + '</b><small>' + esc(x.quien) + ' · ' + cuandoFue(x.cuando) + '</small></div>').join('')
+    '<div class="item">' + (x.fecha === 'Personas' ? '<b>' + esc(x.despues) + '</b>'
+      : '<b>' + esc(/^\d{4}-\d{2}-\d{2}$/.test(x.fecha) && HORARIO[diaSemana(x.fecha)] ? HORARIO[diaSemana(x.fecha)].nombre + ' ' + fechaCorta(x.fecha) : x.fecha) + '</b>: ' +
+        esc(x.antes) + ' <span class="flecha">→</span> <b>' + esc(x.despues) + '</b>') + '<small>' + esc(x.quien) + ' · ' + cuandoFue(x.cuando) + '</small></div>').join('')
     : '<p class="ayuda">Todavía no hay cambios.</p>';
   document.getElementById('hojaHistorial').showModal();
 });
