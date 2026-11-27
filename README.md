@@ -21,5 +21,5 @@ Turnos de los miércoles (18:30 a 19:30) y los viernes (19:15 a 20:15) entre Dan
 ## Cambios frecuentes
 
 - **Añadir o quitar personas, o cambiar sus colores**: en la pestaña Personas de la hoja.
-- **Cambiar las semanas del curso**: en la lista `SEMANAS` de `index.html`.
+- **Cambiar las semanas del curso**: en la lista `SEMANAS` de `index.html` (ahora sigue el calendario escolar de Jaén capital).
 - **Cambiar el horario**: en `HORARIO`, tanto en `index.html` como en `servidor/Codigo.gs`.

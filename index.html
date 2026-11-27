@@ -353,13 +353,15 @@ const HORARIO = {
   5: { nombre: 'Viernes', corto: 'Vie', inicio: '19:15', fin: '20:15' }
 };
 
-// Lunes de cada semana con turno (sin Navidad ni Semana Santa).
+// Lunes de cada semana con actividad, según el calendario escolar 2026-2027 de Jaén capital:
+// clases del 10 de septiembre al 22 de junio; sin la semana del 21 de diciembre ni Semana Santa;
+// con la del 4 de enero, porque el viernes 8 ya hay clase.
 const SEMANAS = [
   '2026-09-07', '2026-09-14', '2026-09-21', '2026-09-28', '2026-10-05', '2026-10-12', '2026-10-19', '2026-10-26',
-  '2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21',
+  '2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30', '2026-12-07', '2026-12-14', '2027-01-04',
   '2027-01-11', '2027-01-18', '2027-01-25', '2027-02-01', '2027-02-08', '2027-02-15', '2027-02-22', '2027-03-01',
   '2027-03-08', '2027-03-15', '2027-03-29', '2027-04-05', '2027-04-12', '2027-04-19', '2027-04-26', '2027-05-03',
-  '2027-05-10', '2027-05-17', '2027-05-24', '2027-05-31', '2027-06-07', '2027-06-14', '2027-06-21'
+  '2027-05-10', '2027-05-17', '2027-05-24', '2027-05-31', '2027-06-07', '2027-06-14'
 ];
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -438,12 +440,24 @@ async function enviar(cuerpo) {
   return j;
 }
 
+// Si la hoja convirtió alguna fecha («Wed Jan 06 2027…»), se vuelve a AAAA-MM-DD; gana la fila más reciente.
+function normalizarDias(dias) {
+  const r = {};
+  Object.keys(dias || {}).forEach(k => {
+    let iso = k;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) { const f = new Date(k); if (isNaN(f)) return; iso = aIso(f); }
+    const d = dias[k];
+    if (!r[iso] || String(d.actualizado) > String(r[iso].actualizado)) r[iso] = d;
+  });
+  return r;
+}
+
 async function cargar() {
   if (!API) { pintarSinServidor(); return; }
   try {
     const j = await pedir('listar');
     if (guardando) return; // no pisar un cambio que se está enviando
-    datos = { version: j.version, personas: j.personas, dias: j.dias, historial: j.historial };
+    datos = { version: j.version, personas: j.personas, dias: normalizarDias(j.dias), historial: j.historial };
     guardarCache();
     conexion(true);
     pintar();
@@ -480,7 +494,7 @@ function guardar(cambios, mensaje, { conDeshacer = true } = {}) {
   cola = cola.then(async () => {
     try {
       const j = await enviar({ accion: 'guardar', quien: yo || 'Alguien', cambios });
-      datos = { version: j.version, personas: j.personas, dias: j.dias, historial: j.historial };
+      datos = { version: j.version, personas: j.personas, dias: normalizarDias(j.dias), historial: j.historial };
       guardarCache();
       conexion(true);
       if (conDeshacer) avisar(mensaje, 'Deshacer', () => guardar(previos, 'Cambio deshecho', { conDeshacer: false }));

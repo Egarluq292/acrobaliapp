@@ -50,11 +50,15 @@ const TURNOS_ANTERIORES = {
   '2027-01-11': 'Cata', '2027-01-18': 'Marta'
 };
 
-// Miércoles y viernes sin actividad según el calendario escolar provincial de Jaén 2026-2027.
+// Miércoles y viernes sin actividad según el calendario escolar 2026-2027 de Jaén capital.
 const SIN_ACTIVIDAD = {
+  '2026-09-09': 'Inicio de clases el 10 de septiembre',
+  '2026-11-25': 'Santa Catalina (festivo local)',
   '2026-12-23': 'Vacaciones de Navidad',
   '2026-12-25': 'Navidad',
+  '2027-01-06': 'Reyes (vacaciones de Navidad)',
   '2027-02-26': 'Día de la Comunidad Educativa',
+  '2027-06-11': 'Virgen de la Capilla (festivo local)',
   '2027-06-23': 'Fin de curso (22 de junio)',
   '2027-06-25': 'Fin de curso (22 de junio)'
 };
@@ -170,7 +174,7 @@ function guardar_(cambios, quien) {
   const turnos = SpreadsheetApp.getActive().getSheetByName(HOJA_TURNOS);
   const datos = turnos.getDataRange().getValues();
   const filaDe = {};
-  for (let i = 1; i < datos.length; i++) filaDe[String(datos[i][0])] = i + 1;
+  for (let i = 1; i < datos.length; i++) filaDe[isoDe_(datos[i][0])] = i + 1;
 
   const ahora = new Date().toISOString();
   const registro = [];
@@ -190,18 +194,18 @@ function guardar_(cambios, quien) {
     if (String(antes[1]) === persona && String(antes[2]) === estado && String(antes[3]) === nota) return;
 
     const nueva = [fecha, persona, estado, nota, ahora, quien];
-    if (fila) {
-      turnos.getRange(fila, 1, 1, nueva.length).setValues([nueva]);
-    } else {
-      turnos.appendRow(nueva);
-      filaDe[fecha] = turnos.getLastRow();
-    }
+    const destino = fila || turnos.getLastRow() + 1;
+    turnos.getRange(destino, 1).setNumberFormat('@');
+    turnos.getRange(destino, 1, 1, nueva.length).setValues([nueva]);
+    filaDe[fecha] = destino;
     registro.push([ahora, quien, fecha, describir_(antes[1], antes[2], antes[3]), describir_(persona, estado, nota)]);
   });
 
   if (registro.length) {
     const h = SpreadsheetApp.getActive().getSheetByName(HOJA_HISTORIAL);
-    h.getRange(h.getLastRow() + 1, 1, registro.length, CAMPOS_HISTORIAL.length).setValues(registro);
+    const desde = h.getLastRow() + 1;
+    h.getRange(desde, 3, registro.length, 1).setNumberFormat('@');
+    h.getRange(desde, 1, registro.length, CAMPOS_HISTORIAL.length).setValues(registro);
     subirVersion_();
   }
 }
@@ -221,7 +225,7 @@ function estado_() {
   const dias = {};
   filas.forEach(function (f) {
     if (!f[0]) return;
-    dias[String(f[0])] = {
+    dias[isoDe_(f[0])] = {
       persona: String(f[1] || ''),
       estado: String(f[2] || ''),
       nota: String(f[3] || ''),
@@ -237,7 +241,7 @@ function estado_() {
     ? h.getRange(h.getLastRow() - cuantos + 1, 1, cuantos, CAMPOS_HISTORIAL.length).getValues().reverse().map(function (f) {
         return {
           cuando: f[0] instanceof Date ? f[0].toISOString() : String(f[0]),
-          quien: String(f[1]), fecha: f[2] instanceof Date ? Utilities.formatDate(f[2], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(f[2]), antes: String(f[3]), despues: String(f[4])
+          quien: String(f[1]), fecha: isoDe_(f[2]), antes: String(f[3]), despues: String(f[4])
         };
       })
     : [];
@@ -299,6 +303,12 @@ function version_() {
 
 function subirVersion_() {
   PropertiesService.getScriptProperties().setProperty('version', String(version_() + 1));
+}
+
+/** La hoja a veces convierte «2027-01-06» en una fecha de Sheets: se devuelve siempre como AAAA-MM-DD. */
+function isoDe_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, SpreadsheetApp.getActive().getSpreadsheetTimeZone(), 'yyyy-MM-dd');
+  return String(v || '').trim();
 }
 
 function sumarDias_(iso, n) {
