@@ -84,6 +84,7 @@ function asegurarHojas_() {
     historial = libro.insertSheet(HOJA_HISTORIAL);
     historial.getRange(1, 1, 1, CAMPOS_HISTORIAL.length).setValues([CAMPOS_HISTORIAL]).setFontWeight('bold');
     historial.setFrozenRows(1);
+    historial.getRange('C:C').setNumberFormat('@');
   }
 
   let turnos = libro.getSheetByName(HOJA_TURNOS);
@@ -236,7 +237,7 @@ function estado_() {
     ? h.getRange(h.getLastRow() - cuantos + 1, 1, cuantos, CAMPOS_HISTORIAL.length).getValues().reverse().map(function (f) {
         return {
           cuando: f[0] instanceof Date ? f[0].toISOString() : String(f[0]),
-          quien: String(f[1]), fecha: String(f[2]), antes: String(f[3]), despues: String(f[4])
+          quien: String(f[1]), fecha: f[2] instanceof Date ? Utilities.formatDate(f[2], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(f[2]), antes: String(f[3]), despues: String(f[4])
         };
       })
     : [];

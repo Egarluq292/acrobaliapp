@@ -903,8 +903,15 @@ function cuandoFue(iso) {
   return 'el ' + fechaCorta(aIso(f)) + ' a las ' + f.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
 }
 
+// La hoja puede convertir la fecha del historial en una fecha de Sheets; se vuelve a AAAA-MM-DD.
+function fechaIso(t) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  const f = new Date(t);
+  return isNaN(f) ? t : aIso(f);
+}
+
 document.getElementById('botonHistorial').addEventListener('click', () => {
-  const h = datos.historial || [];
+  const h = (datos.historial || []).map(x => Object.assign({}, x, { fecha: fechaIso(x.fecha) }));
   document.getElementById('historialLista').innerHTML = h.length ? h.map(x =>
     '<div class="item"><b>' + esc(HORARIO[diaSemana(x.fecha)] ? HORARIO[diaSemana(x.fecha)].nombre + ' ' + fechaCorta(x.fecha) : x.fecha) + '</b>: ' +
     esc(x.antes) + ' <span class="flecha">→</span> <b>' + esc(x.despues) + '</b><small>' + esc(x.quien) + ' · ' + cuandoFue(x.cuando) + '</small></div>').join('')
