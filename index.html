@@ -190,6 +190,25 @@ dialog::backdrop { background: rgba(15, 23, 42, .45); }
 .copiar { display: flex; gap: 8px; }
 .copiar input { flex: 1; min-width: 0; font-size: 12.5px; }
 
+/* ---------- Instalación ---------- */
+.puerta { position: fixed; inset: 0; z-index: 40; background: var(--fondo); overflow: auto; padding: calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom)); }
+.puerta .caja { max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+.puerta .logo { width: 84px; height: 84px; border-radius: 22px; margin: 0 auto; box-shadow: var(--sombra); }
+.puerta h1 { margin: 4px 0 0; font-size: 22px; font-weight: 800; text-align: center; }
+.puerta .intro { margin: -6px 0 4px; text-align: center; color: var(--suave); font-size: 14.5px; }
+.pasos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.pasos li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; }
+.pasos .n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--acento); color: #fff; font-weight: 800; font-size: 14px; display: grid; place-items: center; line-height: 1; }
+.pasos li > span:last-child { padding-top: 3px; }
+.ayuda-caja { padding: 14px; border-radius: 14px; background: var(--gris-suave); display: flex; flex-direction: column; gap: 8px; }
+.ayuda-caja p { margin: 0; font-size: 13px; color: var(--suave); }
+.ayuda-caja p b { color: var(--texto); }
+.saltar { background: none; border: 0; color: var(--suave); text-decoration: underline; font-size: 13px; padding: 8px; margin-top: 4px; }
+.aviso-instalar { margin-top: 12px; padding: 10px 10px 10px 14px; display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 600; background: var(--acento-suave); border-color: transparent; }
+.aviso-instalar span { flex: 1; }
+.aviso-instalar .boton { padding: 7px 12px; font-size: 13px; }
+.aviso-instalar .icono { width: 30px; height: 30px; }
+
 /* ---------- Avisos ---------- */
 .estado { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 20; padding: 6px 14px; border-radius: 99px; background: var(--texto); color: var(--fondo); font-size: 13px; font-weight: 600; box-shadow: var(--sombra); }
 .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; width: min(460px, calc(100% - 28px));
@@ -212,6 +231,7 @@ dialog::backdrop { background: rgba(15, 23, 42, .45); }
     <button class="yo" id="botonYo" type="button" aria-label="Cambiar quién eres"></button>
   </header>
 
+  <div id="avisoInstalar"></div>
   <div id="avisoConexion" class="sin-conexion oculto"></div>
 
   <section class="tarjeta proximo" id="proximo" aria-live="polite"></section>
@@ -248,6 +268,7 @@ dialog::backdrop { background: rgba(15, 23, 42, .45); }
   <main id="lista"><div class="cargando">Cargando turnos…</div></main>
 </div>
 
+<div class="puerta oculto" id="puerta"><div class="caja" id="puertaCaja"></div></div>
 <div class="estado oculto" id="estado"></div>
 <div class="toast oculto" id="toast" role="status"><span></span><button type="button"></button></div>
 
@@ -423,7 +444,7 @@ async function cargar() {
     guardarCache();
     conexion(true);
     pintar();
-    if (!yo && datos.personas.length) abrirYo();
+    if (!yo && datos.personas.length && !hacePuerta()) abrirYo();
   } catch (e) {
     conexion(false);
     pintar();
@@ -928,8 +949,125 @@ function marcarEstado(texto) {
 }
 
 
+/* ===================== Instalación (como en FITNESTEBAN) ===================== */
+
+const UA = navigator.userAgent || '';
+const esIOS = () => /iphone|ipad|ipod/i.test(UA) || (/macintosh/i.test(UA) && navigator.maxTouchPoints > 1);
+const esAndroid = () => /android/i.test(UA);
+const instalada = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const dentroDeOtraApp = () => /WhatsApp|FBAN|FBAV|FB_IAB|Instagram|Line\/|Telegram|GSA\/|; wv\)/i.test(UA) || (esIOS() && !/Safari\//i.test(UA));
+const SIN_INSTALAR = 'acro-sin-instalar';
+const OCULTAR_AVISO = 'acro-ocultar-aviso';
+let avisoInstalacion = null; // evento beforeinstallprompt de Chrome (Android)
+
+function modoInstalacion() {
+  if (instalada()) return '';
+  if (dentroDeOtraApp()) return 'otraapp';
+  if (esIOS()) return 'ios';
+  if (avisoInstalacion) return 'boton';
+  return esAndroid() ? 'menu' : '';
+}
+const hacePuerta = () => !!modoInstalacion() && !localStorage.getItem(SIN_INSTALAR);
+
+const ICONO_COMPARTIR = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:-3px;color:var(--acento)"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+const paso = (n, t) => '<li><span class="n">' + n + '</span><span>' + t + '</span></li>';
+const enlaceChrome = () => 'intent://' + URL_APP.replace('https://', '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(URL_APP) + ';end';
+const enlaceSafari = () => 'x-safari-' + URL_APP;
+
+function htmlPuerta() {
+  const m = modoInstalacion();
+  let cuerpo;
+  if (m === 'otraapp') {
+    cuerpo = '<p class="intro">Lo has abierto desde otra app (WhatsApp, Telegram…) y desde aquí no se puede instalar.</p>' +
+      (esIOS()
+        ? '<a class="boton principal" href="' + enlaceSafari() + '">Abrir en Safari</a>' +
+          '<div class="ayuda-caja"><p><b>¿No se abre?</b> Hazlo a mano: pulsa <b>⋯</b> o la brújula 🧭 y elige <b>«Abrir en Safari»</b>.</p></div>'
+        : '<a class="boton principal" href="' + enlaceChrome() + '">Abrir en Chrome</a>' +
+          '<div class="ayuda-caja"><p><b>¿No se abre?</b> Hazlo a mano: pulsa <b>⋮</b> arriba a la derecha y elige <b>«Abrir en Chrome»</b>.</p></div>') +
+      '<button class="boton" type="button" data-copiar-enlace>📋 Copiar el enlace</button>';
+  } else if (m === 'boton') {
+    cuerpo = '<button class="boton principal" type="button" data-instalar style="padding:16px;font-size:17px">📲 Instalar Acrobaliapp</button>' +
+      '<p class="intro" style="margin-top:0">Después, ábrela desde el icono de tu pantalla de inicio.</p>';
+  } else if (m === 'ios') {
+    cuerpo = '<ol class="pasos">' + paso(1, 'Pulsa <b>Compartir</b> ' + ICONO_COMPARTIR + ' en la barra de Safari.') + paso(2, 'Baja y elige <b>«Añadir a pantalla de inicio»</b>.') +
+      paso(3, 'Pulsa <b>Añadir</b>.') + paso(4, 'Cierra Safari y abre <b>Acrobaliapp</b> desde su icono.') + '</ol>' +
+      '<div class="ayuda-caja"><p><b>¿No te sale «Compartir» o «Añadir a pantalla de inicio»?</b></p><p>Lo has abierto desde otra app. Ábrelo en Safari con este botón o pulsando la brújula 🧭.</p>' +
+      '<a class="boton principal" href="' + enlaceSafari() + '">Abrir en Safari</a></div>';
+  } else {
+    cuerpo = '<ol class="pasos">' + paso(1, 'Pulsa <b>⋮</b> arriba a la derecha de Chrome.') + paso(2, 'Elige <b>«Instalar aplicación»</b> o <b>«Añadir a pantalla de inicio»</b>.') +
+      paso(3, 'Confirma con <b>Instalar</b>.') + paso(4, 'Abre <b>Acrobaliapp</b> desde su icono.') + '</ol>' +
+      '<div class="ayuda-caja"><p><b>¿No te sale «Instalar aplicación»?</b></p><p>Lo has abierto desde otra app (WhatsApp, Telegram…). Ábrelo en Chrome con este botón o con <b>⋮ → Abrir en Chrome</b>.</p>' +
+      '<a class="boton principal" href="' + enlaceChrome() + '">Abrir en Chrome</a></div>' +
+      '<p class="intro" style="margin:0">Si ya la tienes instalada, ábrela desde su icono.</p>';
+  }
+  return '<img class="logo" src="img/icono.svg" alt="">' +
+    '<h1>Primero, instálala</h1>' +
+    '<p class="intro">Es un momento. Así tendrás los turnos a un toque, a pantalla completa y también sin conexión.</p>' +
+    cuerpo +
+    '<button class="saltar" type="button" data-saltar>Seguir en el navegador</button>';
+}
+
+function pintarPuerta() {
+  const p = document.getElementById('puerta');
+  if (!hacePuerta()) { p.classList.add('oculto'); return; }
+  document.getElementById('puertaCaja').innerHTML = htmlPuerta();
+  p.classList.remove('oculto');
+}
+
+function pintarAvisoInstalar() {
+  const caja = document.getElementById('avisoInstalar');
+  const m = modoInstalacion();
+  if (!m || hacePuerta() || Number(localStorage.getItem(OCULTAR_AVISO) || 0) > Date.now()) { caja.innerHTML = ''; return; }
+  const texto = { boton: 'Instálala: se abre más rápido y sin conexión.', ios: 'Instálala en tu iPhone: se abre como una app.', menu: 'Instálala: menú ⋮ de Chrome → «Instalar aplicación».', otraapp: 'Estás dentro de otra app: ábrela en ' + (esIOS() ? 'Safari' : 'Chrome') + ' para instalarla.' }[m];
+  const boton = m === 'boton' ? '<button class="boton principal" type="button" data-instalar>Instalar</button>'
+    : m === 'ios' ? '<button class="boton principal" type="button" data-ver-puerta>Cómo</button>'
+    : m === 'otraapp' ? '<button class="boton principal" type="button" data-copiar-enlace>Copiar enlace</button>' : '';
+  caja.innerHTML = '<div class="tarjeta aviso-instalar"><span>📲 ' + texto + '</span>' + boton +
+    '<button class="icono" type="button" data-ocultar-aviso aria-label="Ocultar durante una semana">✕</button></div>';
+}
+
+document.addEventListener('click', async e => {
+  if (e.target.closest('[data-instalar]') && avisoInstalacion) {
+    avisoInstalacion.prompt();
+    await avisoInstalacion.userChoice.catch(() => null);
+    avisoInstalacion = null;
+    pintarPuerta(); pintarAvisoInstalar();
+  }
+  if (e.target.closest('[data-saltar]')) {
+    localStorage.setItem(SIN_INSTALAR, '1');
+    pintarPuerta(); pintarAvisoInstalar();
+    if (!yo && datos.personas.length) abrirYo();
+  }
+  if (e.target.closest('[data-ver-puerta]')) {
+    localStorage.removeItem(SIN_INSTALAR);
+    pintarPuerta();
+  }
+  if (e.target.closest('[data-ocultar-aviso]')) {
+    localStorage.setItem(OCULTAR_AVISO, String(Date.now() + 7 * 864e5));
+    pintarAvisoInstalar();
+  }
+  if (e.target.closest('[data-copiar-enlace]')) {
+    try { await navigator.clipboard.writeText(URL_APP); avisar('Enlace copiado ✓ Pégalo en ' + (esIOS() ? 'Safari' : 'Chrome') + '.'); }
+    catch (err) { prompt('Copia este enlace:', URL_APP); }
+  }
+});
+
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); avisoInstalacion = e; pintarPuerta(); pintarAvisoInstalar(); });
+window.addEventListener('appinstalled', () => {
+  avisoInstalacion = null;
+  const p = document.getElementById('puerta');
+  if (!p.classList.contains('oculto')) {
+    document.getElementById('puertaCaja').innerHTML = '<img class="logo" src="img/icono.svg" alt=""><h1>✓ Instalada</h1>' +
+      '<p class="intro">Cierra el navegador y abre <b>Acrobaliapp</b> desde el icono de tu pantalla de inicio.</p>';
+  }
+  pintarAvisoInstalar();
+});
+
+
 /* ===================== Arranque ===================== */
 
+pintarPuerta();
+pintarAvisoInstalar();
 pintar();
 cargar();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
