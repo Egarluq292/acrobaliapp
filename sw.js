@@ -1,5 +1,5 @@
 // Service worker de Acrobaliapp. Sube VERSION en cada actualización.
-const VERSION = 'acrobaliapp-v1';
+const VERSION = 'acrobaliapp-v2';
 const BASICOS = ['./', './index.html', './manifest.webmanifest', './img/icono.svg', './img/icono-180.png', './img/icono-192.png', './img/icono-512.png', './img/icono-maskable-512.png'];
 
 self.addEventListener('install', e => {
